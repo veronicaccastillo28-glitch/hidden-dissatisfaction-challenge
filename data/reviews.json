@@ -1,0 +1,38 @@
+{
+  "_source": "Copied from the saved output of the notebook cell that lists hidden-dissatisfaction examples (PROYECTO_JP.ipynb). rob_score is the RoBERTa score (P(positive) - P(negative)) computed in the notebook. Nothing was re-run.",
+  "reviews": [
+    {
+      "dataset_index": 11274,
+      "rating": 5,
+      "recommended": true,
+      "class_name": "Blouses",
+      "complaint": "Fit and returns",
+      "text": "Frustrated that retailer tops have been so short lately! i'm 5'7\" and it hits at the top of my pants. makes me look a bit boxy. so disappointing because i wanted it for family photos. otherwise the design is gorgeous. having a hard time returning it but for the price point, it probably has to go back :(",
+      "rob_label": "negative",
+      "rob_score": -0.889014,
+      "answer": "hidden"
+    },
+    {
+      "dataset_index": 10693,
+      "rating": 5,
+      "recommended": true,
+      "class_name": "Jeans",
+      "complaint": "Sizing and stock",
+      "text": "These run so small!! i was dissapointed with having to return my pair. i'm hoping they are replenished back in stock so i can get the proper size.",
+      "rob_label": "negative",
+      "rob_score": -0.847767,
+      "answer": "hidden"
+    },
+    {
+      "dataset_index": 9082,
+      "rating": 5,
+      "recommended": true,
+      "class_name": "Dresses",
+      "complaint": "Delivery and customer service",
+      "text": "This is a review of customer service in general,from several issues with online shopping! i don't understand why you ask for my opinion and say it counts when clearly it does not.i have had a lot of issues. receiving parcels from one of your carriers,laser ship and i have reported the issues to them and retailer,but it appears only the good parts are read.this poor service cost me money in postage and lost discounts but again i'm ignored,and i had to order my last returned parcel again pay more fo\u2026",
+      "rob_label": "negative",
+      "rob_score": -0.903598,
+      "answer": "hidden"
+    }
+  ]
+}

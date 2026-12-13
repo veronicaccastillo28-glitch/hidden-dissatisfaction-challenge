@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hidden-dissatisfaction-challenge
+    runtime: python
+    plan: free
+    # Only one instance: the votes are shared in the memory of this single server.
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: PRESENTER_KEY
+        sync: false   # Render asks for a value when you create the service
