@@ -1,5 +1,5 @@
 {
-  "_source": "Copied from the saved output of the notebook cell that lists hidden-dissatisfaction examples (PROYECTO_JP.ipynb). rob_score is the RoBERTa score (P(positive) - P(negative)) computed in the notebook. Nothing was re-run.",
+  "_source": "Rounds 1-2: saved output of the notebook cell that lists hidden-dissatisfaction examples. Round 3: row 1 of the cleaned dataset; its RoBERTa score (0.973593) is in the saved output of notebook cell 27 and its full text was read from the Kaggle CSV. rob_score = P(positive) - P(negative), computed in the notebook. Nothing was re-run.",
   "reviews": [
     {
       "dataset_index": 11274,
@@ -24,15 +24,15 @@
       "answer": "hidden"
     },
     {
-      "dataset_index": 9082,
+      "dataset_index": 1,
       "rating": 5,
       "recommended": true,
       "class_name": "Dresses",
-      "complaint": "Delivery and customer service",
-      "text": "This is a review of customer service in general,from several issues with online shopping! i don't understand why you ask for my opinion and say it counts when clearly it does not.i have had a lot of issues. receiving parcels from one of your carriers,laser ship and i have reported the issues to them and retailer,but it appears only the good parts are read.this poor service cost me money in postage and lost discounts but again i'm ignored,and i had to order my last returned parcel again pay more fo\u2026",
-      "rob_label": "negative",
-      "rob_score": -0.903598,
-      "answer": "hidden"
+      "complaint": "A small note about the petite length",
+      "text": "Love this dress!  it's sooo pretty.  i happened to find it in a store, and i'm glad i did bc i never would have ordered it online bc it's petite.  i bought a petite and am 5'8\".  i love the length on me- hits just a little below the knee.  would definitely be a true midi on someone who is truly petite.",
+      "rob_label": "positive",
+      "rob_score": 0.973593,
+      "answer": "satisfied"
     }
   ]
 }

@@ -95,8 +95,30 @@ st.markdown(f"""
 .scale .dot {{position:absolute; top:-6px; width:28px; height:28px; border-radius:50%; background:#fff;
               border:4px solid {NAVY}; transform:translateX(-50%);}}
 div.stButton > button {{border-radius:12px; font-weight:700; padding:.7rem 1rem; font-size:1.05rem;}}
+.what {{background:#14284B; border-radius:16px; padding:1rem 1.2rem; margin-top:1rem; border-left:6px solid {GREEN};
+        font-size:1.05rem; line-height:1.5;}}
+.what b.t {{font-size:1.2rem; color:#FFFFFF;}}
+[data-testid="stImage"] img {{border-radius:14px;}}
 </style>
 """, unsafe_allow_html=True)
+
+# Bigger, bolder and lighter text for the research slides (applied only on those screens).
+RESEARCH_STYLE = f"""
+<style>
+.h2 {{font-size:clamp(1.9rem,4.2vw,3rem) !important;}}
+.eyebrow {{font-size:1.05rem !important;}}
+.card, .verdict {{font-size:1.4rem !important; line-height:1.45;}}
+.card b, .verdict b {{color:#FFFFFF;}}
+.bar-label {{font-size:1.35rem !important; font-weight:800 !important; color:#FFFFFF;}}
+.bar-track {{height:38px !important;}}
+.muted {{color:#D5DCE8 !important; font-weight:600;}}
+.stat .num {{font-size:clamp(2.2rem,4.2vw,3.2rem) !important;}}
+.stat .lbl {{color:#E3E8F1 !important; font-size:1.2rem !important; font-weight:700;}}
+.rec .t {{font-size:1.55rem !important; color:#FFFFFF;}}
+.rec .muted {{font-size:1.2rem !important; line-height:1.45;}}
+.coral {{color:#FF7A70 !important;}} .green {{color:#4BE08A !important;}}
+</style>
+"""
 
 
 def show(markup):
@@ -143,18 +165,28 @@ def model_block(rnd):
          f'<div class="scale"><div class="dot" style="left:{pos:.1f}%"></div></div>'
          '<div style="display:flex;justify-content:space-between" class="muted"><span>−1 negative</span>'
          '<span>+1 positive</span></div>'
-         f'<div style="margin-top:.6rem">Main complaint: <b>{html.escape(r["complaint"])}</b>. '
-         f'The customer gave {r["rating"]} stars and recommended the product, yet the words are negative.</div></div>')
+         + (f'<div style="margin-top:.6rem">Main complaint: <b>{html.escape(r["complaint"])}</b>. '
+            f'The customer gave {r["rating"]} stars and recommended the product, yet the words are negative.</div></div>'
+            if r["answer"] == "hidden" else
+            f'<div style="margin-top:.6rem">Only <b>{html.escape(r["complaint"].lower())}</b>. The overall tone is '
+            f'clearly positive, so the {r["rating"]} stars are real. Not every comment is a complaint.</div></div>'))
 
 
 def comparison_text(game, rnd):
     c = game.counts(rnd)
+    hidden = REVIEWS[rnd]["answer"] == "hidden"
     if c["total"] == 0:
-        return "RoBERTa flagged this review as hidden dissatisfaction."
+        return ("RoBERTa flagged this review as hidden dissatisfaction." if hidden
+                else "RoBERTa classified this customer as genuinely satisfied.")
     right = 100 * c[REVIEWS[rnd]["answer"]] / c["total"]
+    if hidden:
+        if right >= 50:
+            return f"{right:.0f}% of the room agreed with RoBERTa and spotted the hidden dissatisfaction."
+        return f"Only {right:.0f}% of the room spotted it. RoBERTa read past the five stars."
     if right >= 50:
-        return f"{right:.0f}% of the room agreed with RoBERTa and spotted the hidden dissatisfaction."
-    return f"Only {right:.0f}% of the room spotted it. RoBERTa read past the five stars."
+        return f"{right:.0f}% of the room agreed with RoBERTa: this customer is genuinely happy."
+    return (f"Only {right:.0f}% got it right. A small comment made the room suspicious, "
+            "but RoBERTa read the whole text as positive.")
 
 
 def score_rows(game):
@@ -177,6 +209,12 @@ def p_welcome(game):
              'All of them come with a high rating and a recommendation.<br><br>'
              '<b>Your job:</b> decide whether each customer is <span class="green"><b>genuinely satisfied</b></span> '
              'or shows <span class="coral"><b>hidden dissatisfaction</b></span>. Then we compare you with our AI model.</div>')
+        show('<div class="what fade"><b class="t">🤖 What is RoBERTa?</b><br>'
+             'RoBERTa is an AI language model (a transformer neural network) pre-trained on millions of texts. '
+             'Instead of counting positive or negative words, it reads the <b>whole sentence in context</b>, so it '
+             'understands that <i>“I love the design, but it runs so small I had to return it”</i> is a complaint.<br>'
+             'For each review it gives a sentiment score from <b class="coral">−1 (negative)</b> to '
+             '<b class="green">+1 (positive)</b>.</div>')
     with right:
         url = public_url()
         show('<div class="question coral">SCAN TO JOIN THE CHALLENGE!</div>')
@@ -218,15 +256,20 @@ def p_round(game, rnd):
 
 
 def p_score(game):
+    show(RESEARCH_STYLE)
     show('<div class="eyebrow fade">Results</div><div class="h2 fade">How did the room do against RoBERTa?</div>')
-    rows = "".join(bar(f"Round {r + 1} · {html.escape(REVIEWS[r]['complaint'])}",
-                       f"{pct:.0f}% of {n} spotted it", pct, CORAL) for r, pct, n in score_rows(game))
+    rows = "".join(bar(f"Round {r + 1} · {'Hidden dissatisfaction' if REVIEWS[r]['answer'] == 'hidden' else 'Genuinely satisfied'}",
+                       f"{pct:.0f}% of {n} got it right", pct,
+                       CORAL if REVIEWS[r]["answer"] == "hidden" else GREEN) for r, pct, n in score_rows(game))
     show(f'<div class="card fade">{rows}</div>')
-    show('<div class="verdict fade">RoBERTa flagged all <b>3 of 3</b> reviews. Every one of them had <b>5 stars</b> '
-         'and a <b>recommendation</b>, so a dashboard based on ratings would count all three as happy customers.</div>')
+    n_hidden = sum(1 for r in REVIEWS if r["answer"] == "hidden")
+    show(f'<div class="verdict fade">All three customers gave <b>5 stars</b> and a <b>recommendation</b>. '
+         f'RoBERTa found <b>{n_hidden} hidden dissatisfaction cases</b> and confirmed that the other customer is '
+         '<b>genuinely satisfied</b>. A rating dashboard would see three identical happy customers.</div>')
 
 
 def p_numbers(game):
+    show(RESEARCH_STYLE)
     show('<div class="eyebrow fade">Our research</div><div class="h2 fade">From 23,486 reviews to 487 hidden cases</div>')
     steps = [("Original reviews", 23486, GREY), ("After cleaning (reviews with text)", 22641, GREY),
              ("Apparently loyal (4–5 stars + recommend)", 17261, GREEN), ("Hidden dissatisfaction", 487, CORAL)]
@@ -244,19 +287,29 @@ def p_numbers(game):
 
 
 def p_segment(game):
+    show(RESEARCH_STYLE)
     show('<div class="eyebrow fade">Key finding</div>'
          '<div class="h2 fade">A small segment holds almost all the hidden dissatisfaction</div>')
     show('<div class="card fade">'
          + bar("Share of apparently loyal reviews in the segment", "4.4%", 4.4, GREY)
          + bar("Share of all hidden dissatisfaction cases in the segment", "98%", 98, CORAL) + '</div>')
-    stats = [("761", "reviews", ""), ("4.38 ★", "average rating", ""), ("−0.31", "average sentiment", "coral"),
-             ("62.7%", "hidden dissatisfaction rate", "coral"), ("22.2×", "the average rate (risk lift)", "coral")]
-    show('<div class="stat-grid fade">' + "".join(
-        f'<div class="stat"><div class="num {c}">{n}</div><div class="lbl">{l}</div></div>' for n, l, c in stats)
-        + '</div>')
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.image(str(BASE / "assets" / "hidden_by_segment.png"), width="stretch")
+        show('<div class="muted" style="text-align:center;font-size:1.05rem">Hidden dissatisfaction rate by '
+             'customer segment (K-means, from our notebook). The dashed line is the 2.82% average.</div>')
+    with right:
+        stats = [("761", "reviews", ""), ("4.38 ★", "average rating", ""),
+                 ("−0.31", "average sentiment", "coral"), ("62.7%", "hidden dissatisfaction rate", "coral"),
+                 ("22.2×", "the average rate (risk lift)", "coral")]
+        show('<div class="stat-grid fade">' + "".join(
+            f'<div class="stat" style="flex:1 1 40%;padding:.8rem 1rem"><div class="num {c}">{n}</div>'
+            f'<div class="lbl">{l}</div></div>'
+            for n, l, c in stats) + '</div>')
 
 
 def p_recommendations(game):
+    show(RESEARCH_STYLE)
     show('<div class="eyebrow fade">What should the company do?</div><div class="h2 fade">Business recommendations</div>')
     recs = [("Early-warning alerts", "Score every new review with RoBERTa and flag 4–5-star reviews with negative "
              "text, so customer service can contact the customer and fix the problem."),
@@ -272,6 +325,7 @@ def p_recommendations(game):
 
 
 def p_closing(game):
+    show(RESEARCH_STYLE)
     show('<div class="quote fade">“A five-star rating tells you what customers click.<br>'
          '<span class="coral">Their words tell you what they really feel.</span>”</div>'
          '<div style="text-align:center" class="muted fade">Thank you! · Omnichannel Retail · Group 01</div>')
@@ -349,14 +403,16 @@ def audience_view(game, voter):
                 elif mine == REVIEWS[rnd]["answer"]:
                     show('<div class="card" style="text-align:center;font-size:1.3rem">✅ <b>You got it right!</b></div>')
                 else:
-                    show('<div class="card" style="text-align:center;font-size:1.3rem">❌ <b>RoBERTa saw something you missed.</b></div>')
+                    miss = ("RoBERTa saw something you missed." if REVIEWS[rnd]["answer"] == "hidden"
+                            else "Not this time: this customer is genuinely happy.")
+                    show(f'<div class="card" style="text-align:center;font-size:1.3rem">❌ <b>{miss}</b></div>')
                 votes_block(game, rnd)
                 model_block(rnd)
             return
         right = sum(1 for r in range(N_ROUNDS) if game.my_vote(r, voter) == REVIEWS[r]["answer"])
         show(f'<div class="h2 fade">Thanks for playing!</div><div class="stat-grid fade"><div class="stat">'
-             f'<div class="num coral">{right} / {N_ROUNDS}</div><div class="lbl">hidden cases you spotted '
-             f'(RoBERTa: {N_ROUNDS} / {N_ROUNDS})</div></div></div>'
+             f'<div class="num coral">{right} / {N_ROUNDS}</div><div class="lbl">rounds where you matched '
+             f'RoBERTa</div></div></div>'
              '<div class="card fade" style="margin-top:1rem">👀 Look at the main screen for our research findings.</div>')
     screen()
 

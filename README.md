@@ -95,6 +95,20 @@ En **Presenter tools** se ve el número de presentación (*Presentation #2*, *#3
 Orden de pantallas: Bienvenida + QR → Ronda 1 → Ronda 2 → Ronda 3 → Resultado de la sala contra RoBERTa →
 Cifras de la investigación → Segmento clave → Recomendaciones → Frase final.
 
+## Cómo actualizar la app cuando cambie algún archivo
+
+Render vuelve a publicar la app sola cada vez que guardáis un cambio en GitHub (*auto-deploy*).
+
+1. Entra en tu repositorio de GitHub.
+2. Para **cambiar un archivo que ya existe** (por ejemplo `app.py`): ábrelo, pulsa el lápiz ✏️ (*Edit*),
+   borra todo, pega el contenido nuevo y pulsa **Commit changes**.
+   O bien: **Add file → Upload files**, arrastra los archivos nuevos con el mismo nombre y pulsa **Commit changes**
+   (GitHub sustituye los antiguos).
+3. Para **añadir una carpeta nueva** (por ejemplo `assets`): **Add file → Upload files** y arrastra la carpeta entera.
+4. En <https://dashboard.render.com>, abre el servicio y mira **Events**: aparece un deploy nuevo.
+   Espera a que salga **Live** (2-5 minutos). Si no empieza solo, pulsa **Manual Deploy → Deploy latest commit**.
+5. Abre la web, recarga la página y comprueba los cambios.
+
 ## Cosas a tener en cuenta
 
 - Si Render reinicia el servicio (por ejemplo, si subís cambios a GitHub), los votos también se borran.

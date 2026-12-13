@@ -102,13 +102,21 @@ def test_full_game_flow_shared_between_sessions():
     assert not any(b.label.startswith("😟") for b in phones[0].button)
 
     # rounds 2 and 3, then the rest of the presentation
-    for rnd in (2, 3):
+    for rnd, label in ((2, "😟 Hidden Dissatisfaction"), (3, "😊 Genuinely Satisfied")):
         press(p, "Next ▶")
         assert f"Round {rnd} of 3" in all_text(p)
         phones[0].run()
-        press(phones[0], "😟 Hidden Dissatisfaction")
+        press(phones[0], label)
+        phones[1].run()
+        press(phones[1], "😟 Hidden Dissatisfaction")
         press(p, "Reveal answer")
         assert "RoBERTa says" in all_text(p)
+    # round 3 is the genuinely positive review
+    txt = all_text(p)
+    assert "Genuinely satisfied" in txt and "+0.97" in txt and "this customer is genuinely happy" in txt.lower() \
+        or "Only 50% got it right" in txt
+    phones[1].run()
+    assert "this customer is genuinely happy" in all_text(phones[1])
 
     expected = ["How did the room do against RoBERTa?", "From 23,486 reviews to 487 hidden cases",
                 "A small segment holds almost all the hidden dissatisfaction", "Business recommendations",
@@ -130,7 +138,17 @@ def test_full_game_flow_shared_between_sessions():
     phones[0].run()
     assert "3 / 3" in all_text(phones[0])  # phone 0 spotted all three
     phones[1].run()
-    assert "1 / 3" in all_text(phones[1])
+    assert "2 / 3" in all_text(phones[1])  # right in rounds 1-2, wrong in round 3
+
+
+def test_segment_slide_has_the_chart():
+    assert (APP_DIR / "assets" / "hidden_by_segment.png").exists()
+    p = presenter()
+    for _ in range(6):
+        press(p, "Next ▶")
+    assert "A small segment holds" in all_text(p)
+    assert not p.exception, p.exception
+    assert "dashed line is the 2.82% average" in all_text(p)
 
 
 def test_unit_reset_clears_players_and_counts_sessions():
