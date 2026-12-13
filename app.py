@@ -293,19 +293,11 @@ def p_segment(game):
     show('<div class="card fade">'
          + bar("Share of apparently loyal reviews in the segment", "4.4%", 4.4, GREY)
          + bar("Share of all hidden dissatisfaction cases in the segment", "98%", 98, CORAL) + '</div>')
-    left, right = st.columns([3, 2], gap="large")
-    with left:
-        st.image(str(BASE / "assets" / "hidden_by_segment.png"), width="stretch")
-        show('<div class="muted" style="text-align:center;font-size:1.05rem">Hidden dissatisfaction rate by '
-             'customer segment (K-means, from our notebook). The dashed line is the 2.82% average.</div>')
-    with right:
-        stats = [("761", "reviews", ""), ("4.38 ★", "average rating", ""),
-                 ("−0.31", "average sentiment", "coral"), ("62.7%", "hidden dissatisfaction rate", "coral"),
-                 ("22.2×", "the average rate (risk lift)", "coral")]
-        show('<div class="stat-grid fade">' + "".join(
-            f'<div class="stat" style="flex:1 1 40%;padding:.8rem 1rem"><div class="num {c}">{n}</div>'
-            f'<div class="lbl">{l}</div></div>'
-            for n, l, c in stats) + '</div>')
+    stats = [("761", "reviews", ""), ("4.38 ★", "average rating", ""), ("−0.31", "average sentiment", "coral"),
+             ("62.7%", "hidden dissatisfaction rate", "coral"), ("22.2×", "the average rate (risk lift)", "coral")]
+    show('<div class="stat-grid fade">' + "".join(
+        f'<div class="stat"><div class="num {c}">{n}</div><div class="lbl">{l}</div></div>' for n, l, c in stats)
+        + '</div>')
 
 
 def p_recommendations(game):
